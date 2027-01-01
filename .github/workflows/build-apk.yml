@@ -32,11 +32,11 @@ jobs:
           plugins { id 'com.android.application' }
           android {
             namespace "com.jocasta.multiai"
-            compileSdk 34
+            compileSdk 35
             defaultConfig {
               applicationId "com.jocasta.multiai"
               minSdk 24
-              targetSdk 34
+              targetSdk 35
               versionCode 1
               versionName "1.0"
             }
@@ -45,7 +45,7 @@ jobs:
               debug { minifyEnabled false }
             }
           }
-          dependencies { implementation 'androidx.appcompat:appcompat:1.7.0' }
+          dependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }
           G3
           cat << 'G4' > app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
