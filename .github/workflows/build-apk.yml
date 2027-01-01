@@ -1,0 +1,98 @@
+name: Build Jocasta Multi-AI APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Create Android WebView Multi-AI project
+        run: |
+          mkdir -p app/src/main/java/com/jocasta/multiai app/src/main/res/layout app/src/main/assets
+          cat << 'G1' > settings.gradle
+          rootProject.name = "JocastaMultiAI"
+          include ':app'
+          G1
+          cat << 'G2' > build.gradle
+          buildscript {
+            repositories { google(); mavenCentral() }
+            dependencies { classpath 'com.android.tools.build:gradle:8.5.2' }
+          }
+          allprojects { repositories { google(); mavenCentral() } }
+          G2
+          cat << 'G3' > app/build.gradle
+          plugins { id 'com.android.application' }
+          android {
+            namespace "com.jocasta.multiai"
+            compileSdk 34
+            defaultConfig {
+              applicationId "com.jocasta.multiai"
+              minSdk 24
+              targetSdk 34
+              versionCode 1
+              versionName "1.0"
+            }
+            buildTypes {
+              release { minifyEnabled false }
+              debug { minifyEnabled false }
+            }
+          }
+          dependencies { implementation 'androidx.appcompat:appcompat:1.7.0' }
+          G3
+          cat << 'G4' > app/src/main/AndroidManifest.xml
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.RECORD_AUDIO" />
+            <application
+              android:label="Jocasta Multi-AI"
+              android:usesCleartextTraffic="true"
+              android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          G4
+          cat << 'G5' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <WebView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/webview" android:layout_width="match_parent" android:layout_height="match_parent" />
+          G5
+          cat << 'G6' > app/src/main/java/com/jocasta/multiai/MainActivity.java
+          package com.jocasta.multiai;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+          public class MainActivity extends AppCompatActivity {
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              setContentView(R.layout.activity_main);
+              WebView wv = findViewById(R.id.webview);
+              WebSettings s = wv.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              wv.setWebViewClient(new WebViewClient());
+              wv.loadUrl("file:///android_asset/index.html");
+            }
+          }
+          G6
+          cp app_ui/index.html app/src/main/assets/index.html
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jocasta-Multi-AI-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
