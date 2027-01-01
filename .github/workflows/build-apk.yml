@@ -12,7 +12,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
       - name: Create Android WebView Multi-AI project
         run: |
           mkdir -p app/src/main/java/com/jocasta/multiai app/src/main/res/layout app/src/main/assets
