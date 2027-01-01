@@ -79,8 +79,8 @@ jobs:
           "$BT/aapt2" compile --dir res -o build/res.zip
           "$BT/aapt2" link -o build/unaligned.apk -I "$PJ" --manifest AndroidManifest.xml --java build/gen -R build/res.zip --auto-add-overlay
           javac -source 17 -target 17 -encoding UTF-8 -cp "$PJ" -d build/obj $(find src build/gen -name "*.java")
-          "$BT/d8" --dex --output build/dex $(find build/obj -name "*.class")
-          cp build/dex/classes.dex build/classes.dex
+          "$BT/d8" --output build/dex $(find build/obj -name "*.class")
+          cp $(find build/dex -name "classes.dex" | head -n 1) build/classes.dex
           (cd build && zip -q -u unaligned.apk classes.dex)
           cp -r assets build/assets
           (cd build && zip -rq unaligned.apk assets)
